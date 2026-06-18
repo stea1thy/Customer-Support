@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pursuit — The AI sales agent that qualifies, engages, and books meetings</title>
+<meta name="description" content="Pursuit is an AI sales agent that qualifies leads, engages prospects, schedules meetings, and supports your sales team, around the clock.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23F2EFE8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23F2EFE8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23FF5A4E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14171C;
+    --ink-soft:#1C2027;
+    --ink-soft-2:#262B33;
+    --ink-line:#363C46;
+    --text:#F2EFE8;
+    --text-secondary:#BFC6D4;
+    --text-muted:#787F8E;
+
+    --cold:#6B7390;   --cold-soft:rgba(107,115,144,0.18);
+    --warm:#FFC542;   --warm-soft:rgba(255,197,66,0.16);
+    --hot:#FF5A4E;    --hot-soft:rgba(255,90,78,0.16);
+    --won:#34D399;    --won-soft:rgba(52,211,153,0.16);
+
+    --radius:14px;
+    --maxw:1180px;
+
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Manrope', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+
+    --ease:cubic-bezier(.16,.84,.44,1);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--ink);color:var(--text-secondary);
+    font-family:var(--font-body);font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;}
+  a{color:inherit;text-decoration:none;}
+  ul{margin:0;padding:0;list-style:none;}
+  h1,h2,h3,h4{margin:0;font-family:var(--font-display);color:var(--text);font-weight:600;letter-spacing:-0.01em;}
+  p{margin:0;}
+  button{font-family:inherit;cursor:pointer;}
+  :focus-visible{outline:2px solid var(--hot);outline-offset:3px;border-radius:4px;}
+
+  .container{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
+  .section{padding:96px 0;}
+  @media (max-width:760px){ .section{padding:64px 0;} }
+
+  .eyebrow{
+    font-family:var(--font-mono);font-size:12.5px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--text-muted);display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 4px var(--hot-soft);}
+  .eyebrow.center{justify-content:center;}
+
+  /* header */
+  header{position:sticky;top:0;z-index:50;background:rgba(20,23,28,0.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--ink-line);}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:600;font-size:19px;color:var(--text);}
+  .brand svg{width:26px;height:26px;}
+  .nav-links{display:flex;align-items:center;gap:32px;font-size:14.5px;color:var(--text-secondary);}
+  .nav-links a{transition:color .2s var(--ease);}
+  .nav-links a:hover{color:var(--text);}
+  .nav-cta{display:flex;align-items:center;gap:18px;}
+  .nav-toggle{display:none;background:none;border:1px solid var(--ink-line);border-radius:8px;width:40px;height:40px;align-items:center;justify-content:center;color:var(--text);}
+  .nav-toggle svg{width:18px;height:18px;}
+
+  @media (max-width:820px){
+    .nav-links{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:0;background:var(--ink-soft);border-bottom:1px solid var(--ink-line);max-height:0;overflow:hidden;transition:max-height .25s var(--ease);}
+    .nav-links.open{max-height:320px;}
+    .nav-links a{width:100%;padding:14px 28px;border-bottom:1px solid var(--ink-line);}
+    .nav-toggle{display:flex;}
+    .nav-cta .btn-ghost{display:none;}
+  }
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;font-size:14.5px;font-weight:600;border:1px solid transparent;transition:transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease);white-space:nowrap;}
+  .btn-primary{background:var(--hot);color:#211009;}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px -8px rgba(255,90,78,0.5);}
+  .btn-ghost{background:transparent;color:var(--text);border-color:var(--ink-line);}
+  .btn-ghost:hover{border-color:var(--text-muted);}
+  .btn-sm{padding:9px 16px;font-size:13.5px;}
+  .btn:active{transform:translateY(0);}
+
+  /* hero */
+  .hero{padding:88px 0 0;position:relative;overflow:hidden;text-align:center;}
+  .hero::before{content:"";position:absolute;top:-220px;left:50%;transform:translateX(-50%);width:680px;height:520px;border-radius:50%;background:radial-gradient(circle, rgba(255,90,78,0.14), transparent 70%);pointer-events:none;}
+  .hero-inner{max-width:700px;margin:0 auto;position:relative;z-index:1;}
+  .hero h1{font-size:clamp(32px,4.6vw,52px);line-height:1.1;margin:18px 0 20px;}
+  .hero p.lead{font-size:17.5px;color:var(--text-secondary);margin:0 auto 32px;max-width:560px;}
+  .hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:36px;}
+  .trust-row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin-bottom:56px;}
+  .trust-item{font-family:var(--font-mono);font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:8px;}
+  .trust-item strong{color:var(--text);font-weight:500;}
+  .trust-item .dot{width:5px;height:5px;border-radius:50%;background:var(--won);}
+
+  /* pipeline conveyor */
+  .pipeline-wrap{position:relative;z-index:1;margin-bottom:8px;}
+  .pipeline-track{
+    position:relative;height:150px;border:1px solid var(--ink-line);border-radius:18px;
+    background:var(--ink-soft);overflow:hidden;
+  }
+  .zone{position:absolute;top:0;bottom:0;width:25%;border-right:1px dashed var(--ink-line);}
+  .zone:last-child{border-right:none;}
+  .zone:nth-child(1){left:0%;background:linear-gradient(180deg, var(--cold-soft), transparent);}
+  .zone:nth-child(2){left:25%;background:linear-gradient(180deg, var(--warm-soft), transparent);}
+  .zone:nth-child(3){left:50%;background:linear-gradient(180deg, var(--hot-soft), transparent);}
+  .zone:nth-child(4){left:75%;background:linear-gradient(180deg, var(--won-soft), transparent);}
+  .zone-label{position:absolute;top:10px;left:14px;font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);}
+  .lead-card{
+    position:absolute;width:38px;height:38px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--text);
+    border:1.5px solid var(--cold);background:var(--cold-soft);
+    animation-name:flow;animation-timing-function:linear;animation-iteration-count:infinite;
+  }
+  @keyframes flow{
+    0%{left:-50px;border-color:var(--cold);background:var(--cold-soft);}
+    24%{border-color:var(--cold);background:var(--cold-soft);}
+    26%{border-color:var(--warm);background:var(--warm-soft);}
+    49%{border-color:var(--warm);background:var(--warm-soft);}
+    51%{border-color:var(--hot);background:var(--hot-soft);}
+    74%{border-color:var(--hot);background:var(--hot-soft);}
+    76%{border-color:var(--won);background:var(--won-soft);}
+    100%{left:calc(100% + 50px);border-color:var(--won);background:var(--won-soft);}
+  }
+  @media (max-width:620px){ .zone-label{font-size:9px;} .lead-card{width:32px;height:32px;font-size:9.5px;} }
+
+  /* integrations strip */
+  .integrations{padding:40px 0;border-top:1px solid var(--ink-line);border-bottom:1px solid var(--ink-line);margin-top:64px;}
+  .integrations .container{display:flex;align-items:center;gap:28px;flex-wrap:wrap;justify-content:space-between;}
+  .integrations-label{font-family:var(--font-mono);font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;}
+  .chip-row{display:flex;gap:12px;flex-wrap:wrap;}
+  .chip{font-size:13.5px;color:var(--text-secondary);border:1px solid var(--ink-line);border-radius:999px;padding:8px 16px;background:var(--ink-soft);}
+
+  /* section heads */
+  .section-head{max-width:620px;margin-bottom:48px;}
+  .section-head.center{margin-left:auto;margin-right:auto;text-align:center;}
+  .section-head h2{font-size:clamp(26px,3.2vw,38px);line-height:1.15;margin:14px 0 14px;}
+  .section-head p{color:var(--text-secondary);font-size:16px;}
+
+  /* demo */
+  .tabs{display:flex;gap:10px;margin-bottom:32px;flex-wrap:wrap;justify-content:center;}
+  .tab-btn{background:var(--ink-soft);border:1px solid var(--ink-line);color:var(--text-secondary);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:500;transition:all .2s var(--ease);}
+  .tab-btn .num{font-family:var(--font-mono);font-size:12px;color:var(--text-muted);margin-right:8px;}
+  .tab-btn[data-active="true"]{background:var(--ink-soft-2);border-color:var(--accent-c, var(--hot));color:var(--text);}
+
+  .demo-panel{display:grid;grid-template-columns:1fr 1fr;background:var(--ink-soft);border:1px solid var(--ink-line);border-radius:20px;overflow:hidden;}
+  @media (max-width:860px){ .demo-panel{grid-template-columns:1fr;} }
+  .demo-stage{padding:34px;border-right:1px solid var(--ink-line);min-height:280px;display:flex;flex-direction:column;justify-content:center;}
+  @media (max-width:860px){ .demo-stage{border-right:none;border-bottom:1px solid var(--ink-line);} }
+  .demo-side{padding:34px;display:flex;flex-direction:column;justify-content:space-between;}
+  .demo-side h3{font-size:21px;margin-bottom:10px;}
+  .demo-side p{color:var(--text-secondary);font-size:14.5px;margin-bottom:24px;}
+
+  .appear{opacity:0;transform:translateY(8px);animation:appearIn .5s var(--ease) forwards;animation-delay:var(--d,0s);}
+  @keyframes appearIn{to{opacity:1;transform:translateY(0);}}
+
+  .status-pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:13px;padding:9px 16px;border-radius:999px;width:fit-content;opacity:0;transition:opacity .3s var(--ease);}
+  .status-pill.show{opacity:1;}
+  .status-pill svg{width:14px;height:14px;}
+
+  /* qualify demo */
+  .lead-file-head{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+  .avatar{width:42px;height:42px;border-radius:11px;background:var(--ink-soft-2);color:var(--text);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:13px;font-weight:500;}
+  .lead-name{font-size:15px;color:var(--text);font-weight:600;}
+  .lead-sub{font-size:13px;color:var(--text-muted);}
+  .check-list{display:flex;flex-direction:column;gap:12px;}
+  .check-list li{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--text-secondary);}
+  .check-list svg{width:17px;height:17px;color:var(--won);flex-shrink:0;}
+
+  /* chat demo (engage) */
+  .mock-chat{display:flex;flex-direction:column;gap:10px;}
+  .bubble{padding:10px 14px;border-radius:12px;font-size:14px;max-width:90%;line-height:1.45;}
+  .bubble.them{background:var(--ink-soft-2);color:var(--text-secondary);align-self:flex-start;border-bottom-left-radius:4px;}
+  .bubble.us{background:var(--warm-soft);color:var(--text);align-self:flex-end;border-bottom-right-radius:4px;border:1px solid rgba(255,197,66,0.3);}
+
+  /* calendar demo (book) */
+  .calendar-mock{margin-bottom:18px;}
+  .cal-days{display:flex;gap:8px;margin-bottom:14px;}
+  .cal-days span{font-family:var(--font-mono);font-size:12px;color:var(--text-muted);width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink-line);}
+  .cal-days span.active{color:var(--text);border-color:var(--won);background:var(--won-soft);}
+  .cal-slots{display:flex;gap:10px;flex-wrap:wrap;}
+  .slot{font-family:var(--font-mono);font-size:13px;color:var(--text-secondary);background:var(--ink-soft-2);border:1px solid var(--ink-line);border-radius:999px;padding:9px 16px;}
+  .slot.selected{color:var(--text);border-color:var(--won);background:var(--won-soft);}
+  .confirm-line{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--text);margin-bottom:12px;}
+  .confirm-line svg{width:16px;height:16px;color:var(--won);flex-shrink:0;}
+  .notify-chip{display:inline-flex;font-family:var(--font-mono);font-size:12.5px;color:var(--text-muted);border:1px solid var(--ink-line);border-radius:999px;padding:7px 14px;width:fit-content;}
+
+  /* feature grid */
+  .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  @media (max-width:920px){ .feature-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:620px){ .feature-grid{grid-template-columns:1fr;} }
+  .feature-card{background:var(--ink-soft);border:1px solid var(--ink-line);border-radius:var(--radius);padding:28px;transition:transform .2s var(--ease);}
+  .feature-card:hover{transform:translateY(-2px);}
+  .feature-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+  .feature-icon svg{width:21px;height:21px;}
+  .feature-card h3{font-size:17px;margin-bottom:8px;font-family:var(--font-body);font-weight:600;}
+  .feature-card p{font-size:14.5px;color:var(--text-secondary);}
+  .accent-hot .feature-icon{background:var(--hot-soft);color:var(--hot);}
+  .accent-warm .feature-icon{background:var(--warm-soft);color:var(--warm);}
+  .accent-won .feature-icon{background:var(--won-soft);color:var(--won);}
+  .accent-neutral .feature-icon{background:var(--ink-soft-2);color:var(--text-muted);}
+
+  /* temperature divider */
+  .temp-divider{margin:8px 0 0;}
+  .temp-bar{height:4px;border-radius:999px;background:linear-gradient(90deg, var(--cold), var(--warm), var(--hot), var(--won));}
+  .temp-labels{display:flex;justify-content:space-between;margin-top:10px;font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;}
+
+  /* how it works */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;}
+  @media (max-width:860px){ .steps{grid-template-columns:1fr;gap:28px;} }
+  .step{padding:0 22px;position:relative;}
+  .step:first-child{padding-left:0;}
+  .step:not(:last-child)::after{content:"";position:absolute;top:18px;right:0;width:1px;height:calc(100% - 18px);background:var(--ink-line);}
+  @media (max-width:860px){ .step:not(:last-child)::after{display:none;} }
+  .step-num{font-family:var(--font-mono);font-size:13px;color:var(--text-muted);margin-bottom:14px;}
+  .step h3{font-size:17px;margin-bottom:8px;font-family:var(--font-body);font-weight:600;}
+  .step p{font-size:14.5px;color:var(--text-secondary);}
+
+  /* stats */
+  .stats-band{background:var(--ink-soft);border:1px solid var(--ink-line);border-radius:20px;padding:48px 36px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;}
+  @media (max-width:860px){ .stats-band{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:480px){ .stats-band{grid-template-columns:1fr;} }
+  .stat .num{font-family:var(--font-display);font-size:clamp(28px,3.4vw,38px);color:var(--text);font-weight:700;}
+  .stat .label{font-size:13.5px;color:var(--text-muted);margin-top:6px;}
+
+  /* faq */
+  .faq{max-width:760px;margin:0 auto;}
+  .faq-item{border-bottom:1px solid var(--ink-line);}
+  .faq-q{width:100%;background:none;border:none;color:var(--text);display:flex;align-items:center;justify-content:space-between;padding:22px 0;font-size:16.5px;font-weight:500;text-align:left;font-family:var(--font-body);}
+  .faq-q svg{width:18px;height:18px;color:var(--text-muted);flex-shrink:0;transition:transform .25s var(--ease);}
+  .faq-item[data-open="true"] .faq-q svg{transform:rotate(45deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .3s var(--ease);}
+  .faq-a p{padding-bottom:22px;color:var(--text-secondary);font-size:15px;max-width:640px;}
+
+  /* cta */
+  .cta-band{background:linear-gradient(135deg, var(--ink-soft), var(--ink-soft-2));border:1px solid var(--ink-line);border-radius:24px;padding:64px 48px;text-align:center;position:relative;overflow:hidden;}
+  .cta-band::before{content:"";position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:480px;height:240px;border-radius:50%;background:radial-gradient(circle, rgba(255,90,78,0.16), transparent 70%);}
+  .cta-band h2{font-size:clamp(26px,3.4vw,36px);margin:14px auto 14px;max-width:560px;position:relative;}
+  .cta-band p{color:var(--text-secondary);max-width:480px;margin:0 auto 30px;position:relative;}
+  .cta-form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative;margin-bottom:14px;}
+  .cta-form input{background:var(--ink);border:1px solid var(--ink-line);border-radius:999px;padding:13px 18px;color:var(--text);font-size:14.5px;min-width:260px;font-family:var(--font-body);}
+  .cta-form input::placeholder{color:var(--text-muted);}
+  .cta-note{font-size:13px;color:var(--text-muted);position:relative;}
+  .cta-success{display:none;align-items:center;justify-content:center;gap:8px;color:var(--won);font-size:14.5px;margin-bottom:14px;font-family:var(--font-mono);}
+
+  /* footer */
+  footer{border-top:1px solid var(--ink-line);padding:56px 0 36px;}
+  .footer-top{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;margin-bottom:44px;}
+  .footer-brand{max-width:280px;}
+  .footer-brand p{font-size:14px;color:var(--text-muted);margin-top:14px;}
+  .footer-cols{display:flex;gap:56px;flex-wrap:wrap;}
+  .footer-col h4{font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;font-family:var(--font-mono);font-weight:500;}
+  .footer-col a{display:block;font-size:14.5px;color:var(--text-secondary);margin-bottom:12px;transition:color .2s;}
+  .footer-col a:hover{color:var(--text);}
+  .footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--text-muted);padding-top:28px;border-top:1px solid var(--ink-line);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}
+    .lead-card{animation-play-state:paused;}
+  }
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease), transform .6s var(--ease);}
+  .reveal.is-visible{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#top" class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="2.4" fill="var(--hot)"/></svg>
+      Pursuit
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#faq" class="btn btn-ghost btn-sm">FAQ</a>
+      <a href="#get-started" class="btn btn-primary btn-sm">Start free trial</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <p class="eyebrow center">AI Sales Agent</p>
+        <h1>Your pipeline, working while you sleep.</h1>
+        <p class="lead">Pursuit finds out who's actually worth a meeting, keeps them warm across email and chat, and lands the meeting straight onto your rep's calendar, before they ever pick up the phone.</p>
+        <div class="hero-ctas">
+          <a href="#get-started" class="btn btn-primary">Start free trial</a>
+          <a href="#demo" class="btn btn-ghost">See it qualify a lead</a>
+        </div>
+        <div class="trust-row">
+          <div class="trust-item"><span class="dot"></span>replies in <strong>&lt;1 min</strong></div>
+          <div class="trust-item"><span class="dot"></span>books straight to <strong>calendars</strong></div>
+          <div class="trust-item"><span class="dot"></span>synced to your <strong>CRM</strong></div>
+        </div>
+      </div>
+
+      <div class="pipeline-wrap">
+        <div class="pipeline-track" aria-hidden="true">
+          <div class="zone"><span class="zone-label">New</span></div>
+          <div class="zone"><span class="zone-label">Engaging</span></div>
+          <div class="zone"><span class="zone-label">Qualified</span></div>
+          <div class="zone"><span class="zone-label">Booked</span></div>
+          <div class="lead-card" style="top:14%; animation-duration:13s; animation-delay:0s;">BL</div>
+          <div class="lead-card" style="top:14%; animation-duration:13s; animation-delay:-6.5s;">MR</div>
+          <div class="lead-card" style="top:46%; animation-duration:16s; animation-delay:-3s;">JT</div>
+          <div class="lead-card" style="top:46%; animation-duration:16s; animation-delay:-11s;">SK</div>
+          <div class="lead-card" style="top:78%; animation-duration:14.5s; animation-delay:-8s;">NV</div>
+          <div class="lead-card" style="top:78%; animation-duration:14.5s; animation-delay:-1s;">DC</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTEGRATIONS -->
+  <section class="integrations">
+    <div class="container">
+      <span class="integrations-label">Plugs into the funnel you already run</span>
+      <div class="chip-row">
+        <span class="chip">CRM</span>
+        <span class="chip">Calendar</span>
+        <span class="chip">Email</span>
+        <span class="chip">Social messaging</span>
+        <span class="chip">Dialer</span>
+        <span class="chip">Team chat</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="section" id="demo">
+    <div class="container">
+      <div class="section-head center reveal">
+        <p class="eyebrow center">See it work</p>
+        <h2>From first reply to booked meeting.</h2>
+        <p>Three things every sales team needs, handled the way a sharp rep would handle them.</p>
+      </div>
+
+      <div class="tabs" id="tabButtons" role="tablist">
+        <button class="tab-btn" data-tab="0" data-active="true" style="--accent-c:var(--hot)"><span class="num">01</span>Qualifies</button>
+        <button class="tab-btn" data-tab="1" style="--accent-c:var(--warm)"><span class="num">02</span>Engages</button>
+        <button class="tab-btn" data-tab="2" style="--accent-c:var(--won)"><span class="num">03</span>Books</button>
+      </div>
+
+      <div class="demo-panel reveal">
+        <div class="demo-stage" id="demoStage"></div>
+        <div class="demo-side">
+          <div>
+            <h3 id="demoTitle">Scores fit, instantly</h3>
+            <p id="demoDesc">Pursuit asks the questions that matter and checks each one off in real time, so reps know exactly why a lead is worth their time.</p>
+          </div>
+          <span class="status-pill" id="statusPill" style="background:var(--hot-soft); color:var(--hot);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>
+            <span id="statusText">92/100 · Sales ready</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">What it does</p>
+        <h2>One agent, the whole top of funnel.</h2>
+        <p>Pursuit covers the three things that decide whether a lead turns into a meeting, plus what your team needs to trust the handoff.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card accent-hot reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M9 11l2 2 4-4"/></svg></div>
+          <h3>Qualifies before anyone wastes a call</h3>
+          <p>Pursuit checks budget, authority, need, and timing, and scores each lead in real time, so reps only get on calls worth having.</p>
+        </div>
+
+        <div class="feature-card accent-warm reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.5 8.5 0 1 1-3.8-7.1"/><path d="M8 9h.01"/><path d="M12 9h.01"/><path d="M16 9h.01"/><circle cx="12" cy="11.5" r="8.5"/></svg></div>
+          <h3>Engages across every channel</h3>
+          <p>Email, web chat, social messaging. Pursuit keeps the conversation going wherever the prospect already is, in their own words.</p>
+        </div>
+
+        <div class="feature-card accent-won reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><path d="M8 15l2 2 4-4"/></svg></div>
+          <h3>Books straight onto a rep's calendar</h3>
+          <p>No back-and-forth on availability. Pursuit checks real calendars, locks in the time, and sends the invite with the right rep already assigned.</p>
+        </div>
+
+        <div class="feature-card accent-neutral reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.38 8.38 0 0 1-1.9 5.4L21 21l-4.3-1.1a8.5 8.5 0 1 1 4.3-8.4z"/></svg></div>
+          <h3>Handles objections like a person would</h3>
+          <p>Price pushback, "not right now," "send me info." Pursuit responds with context instead of falling back to a script.</p>
+        </div>
+
+        <div class="feature-card accent-neutral reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 17l5-5-5-5"/><path d="M13 17h7"/></svg></div>
+          <h3>Hands off warm, not cold</h3>
+          <p>Every conversation, score, and signal travels with the lead, so your rep walks into the meeting already knowing what matters to them.</p>
+        </div>
+
+        <div class="feature-card accent-neutral reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg></div>
+          <h3>Gets sharper with every deal</h3>
+          <p>Pursuit learns which questions actually predict a good fit, and which talk tracks move a prospect forward.</p>
+        </div>
+      </div>
+
+      <div class="temp-divider reveal">
+        <div class="temp-bar"></div>
+        <div class="temp-labels"><span>Cold</span><span>Warm</span><span>Hot</span><span>Booked</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">How it works</p>
+        <h2>From first touch to first meeting.</h2>
+      </div>
+
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-num">01</div>
+          <h3>Capture</h3>
+          <p>Every inbound lead, from a form, a chat, or an ad click, lands in one place instantly.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">02</div>
+          <h3>Score</h3>
+          <p>Pursuit asks qualifying questions and scores fit against your criteria in real time.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">03</div>
+          <h3>Engage</h3>
+          <p>Qualified leads get nurtured across email and chat until they're ready to talk.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">04</div>
+          <h3>Book &amp; hand off</h3>
+          <p>A meeting goes straight on a rep's calendar, with full context attached.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="stats-band reveal">
+        <div class="stat"><div class="num">3x</div><div class="label">more meetings booked from the same lead volume</div></div>
+        <div class="stat"><div class="num">&lt;1 min</div><div class="label">average time to first response</div></div>
+        <div class="stat"><div class="num">100%</div><div class="label">of leads followed up, every time</div></div>
+        <div class="stat"><div class="num">Real-time</div><div class="label">sync with your CRM and calendar</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-head center reveal">
+        <p class="eyebrow center">Questions, answered</p>
+        <h2>What sales teams usually ask.</h2>
+      </div>
+
+      <div class="faq reveal" id="faqList">
+        <div class="faq-item" data-open="true">
+          <button class="faq-q">How is this different from a contact form or basic chatbot?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><p>A form just collects information. Pursuit asks follow-up questions, scores fit in real time, and keeps the conversation going until the prospect is ready, instead of waiting for someone to fill in three fields and hope.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Does this replace my SDR team?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><p>It's built to handle the repetitive parts, first response, qualifying questions, scheduling, so your team spends time on conversations that actually need a person.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">How does it decide a lead is "qualified"?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><p>You define what qualified means for your business, budget, authority, need, timing, or your own criteria, and Pursuit scores every lead against it consistently.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Can it really book directly onto a rep's calendar?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><p>Yes. It checks real availability, assigns the right rep based on territory or round robin, and sends the invite, no back-and-forth on times.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Will it work with the CRM we already use?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><p>Pursuit syncs lead data, scores, and conversation history into your CRM in real time, so nothing has to be entered twice.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">What happens to leads that don't qualify?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><p>They're tagged and nurtured on a longer cycle instead of being dropped, so a lead that isn't ready today doesn't disappear.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="section" id="get-started">
+    <div class="container">
+      <div class="cta-band reveal">
+        <p class="eyebrow center">Get started</p>
+        <h2>Stop losing leads to slow follow-up.</h2>
+        <p>Start a free trial, or talk to us about what this looks like plugged into your funnel.</p>
+        <div class="cta-success" id="ctaSuccess">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>
+          You're in. We'll reach out shortly.
+        </div>
+        <form class="cta-form" id="ctaForm">
+          <input type="email" placeholder="you@company.com" required aria-label="Work email">
+          <button type="submit" class="btn btn-primary">Start free trial</button>
+        </form>
+        <p class="cta-note">No credit card required · or <a href="#" style="text-decoration:underline;">talk to sales</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#top" class="brand">
+          <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="7" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="2.4" fill="var(--hot)"/></svg>
+          Pursuit
+        </a>
+        <p>An AI sales agent that qualifies, engages, and books meetings, so your pipeline never goes cold.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#demo">Demo</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Careers</a>
+        </div>
+        <div class="footer-col">
+          <h4>Get started</h4>
+          <a href="#get-started">Start free trial</a>
+          <a href="#">Talk to sales</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Pursuit. All rights reserved.</span>
+      <span>Made for sales teams who'd rather be closing than chasing.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // mobile nav
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open);
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }));
+
+  // FAQ accordion
+  function applyStateFor(item){
+    const a = item.querySelector('.faq-a');
+    a.style.maxHeight = item.getAttribute('data-open') === 'true' ? a.scrollHeight + 'px' : '0px';
+  }
+  document.querySelectorAll('.faq-item').forEach(item => {
+    applyStateFor(item);
+    item.querySelector('.faq-q').addEventListener('click', () => {
+      const willOpen = item.getAttribute('data-open') !== 'true';
+      document.querySelectorAll('.faq-item').forEach(i => i.setAttribute('data-open','false'));
+      item.setAttribute('data-open', willOpen ? 'true' : 'false');
+      document.querySelectorAll('.faq-item').forEach(applyStateFor);
+    });
+  });
+
+  // demo tabs
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function qualifyHTML(){
+    return `
+      <div class="lead-file">
+        <div class="lead-file-head appear" style="--d:0s">
+          <div class="avatar">ML</div>
+          <div><div class="lead-name">Morgan Lee</div><div class="lead-sub">Director of Ops · Birchwood Logistics</div></div>
+        </div>
+        <ul class="check-list">
+          <li class="appear" style="--d:.25s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Budget confirmed</li>
+          <li class="appear" style="--d:.45s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Decision-maker identified</li>
+          <li class="appear" style="--d:.65s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Need matches product</li>
+          <li class="appear" style="--d:.85s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Timeline: this quarter</li>
+        </ul>
+      </div>`;
+  }
+
+  function chatHTML(){
+    return `
+      <div class="mock-chat">
+        <div class="bubble them appear" style="--d:0s">Honestly we already have a vendor for this.</div>
+        <div class="bubble us appear" style="--d:.4s">Got it, makes sense. A lot of teams switch when the current setup can't keep up with growth. Mind if I ask what's been the biggest friction lately?</div>
+        <div class="bubble them appear" style="--d:.8s">Mostly reporting. It's slow.</div>
+        <div class="bubble us appear" style="--d:1.2s">That's the most common reason teams talk to us. Want me to grab 15 minutes with someone on our team to show how reporting works here?</div>
+      </div>`;
+  }
+
+  function calendarHTML(){
+    return `
+      <div class="calendar-mock appear" style="--d:0s">
+        <div class="cal-days"><span>Mon</span><span>Tue</span><span class="active">Wed</span><span>Thu</span><span>Fri</span></div>
+        <div class="cal-slots">
+          <button class="slot" type="button">10:00</button>
+          <button class="slot selected" type="button">2:00</button>
+          <button class="slot" type="button">4:00</button>
+        </div>
+      </div>
+      <div class="confirm-line appear" style="--d:.6s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Booked with Jordan (Account Exec) — Thu, 2:00 PM</div>
+      <div class="notify-chip appear" style="--d:.9s">New meeting added to calendar</div>`;
+  }
+
+  const demos = [
+    { title:"Scores fit, instantly", desc:"Pursuit asks the questions that matter and checks each one off in real time, so reps know exactly why a lead is worth their time.", accent:{bg:'var(--hot-soft)', color:'var(--hot)'}, status:"92/100 · Sales ready", render: qualifyHTML },
+    { title:"Handles the back-and-forth", desc:"Objections, questions, \u201cnot right now.\u201d Pursuit responds with context pulled from the conversation, not a script.", accent:{bg:'var(--warm-soft)', color:'var(--warm)'}, status:"Engaged · objection handled", render: chatHTML },
+    { title:"Lands it on the calendar", desc:"Real availability, the right rep, one click for the prospect. The invite goes out before the conversation even ends.", accent:{bg:'var(--won-soft)', color:'var(--won)'}, status:"Booked · Thu 2:00 PM", render: calendarHTML }
+  ];
+
+  const demoStage = document.getElementById('demoStage');
+  const demoTitle = document.getElementById('demoTitle');
+  const demoDesc = document.getElementById('demoDesc');
+  const statusPill = document.getElementById('statusPill');
+  const statusText = document.getElementById('statusText');
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  let statusTimer = null;
+
+  function playDemo(index){
+    const d = demos[index];
+    demoTitle.textContent = d.title;
+    demoDesc.textContent = d.desc;
+    statusPill.style.background = d.accent.bg;
+    statusPill.style.color = d.accent.color;
+    statusText.textContent = d.status;
+    statusPill.classList.remove('show');
+    demoStage.innerHTML = d.render();
+    if(statusTimer) clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => statusPill.classList.add('show'), reducedMotion ? 100 : 1500);
+  }
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabButtons.forEach(b => b.removeAttribute('data-active'));
+      btn.setAttribute('data-active','true');
+      playDemo(parseInt(btn.dataset.tab,10));
+    });
+  });
+  playDemo(0);
+
+  // cta form
+  const ctaForm = document.getElementById('ctaForm');
+  const ctaSuccess = document.getElementById('ctaSuccess');
+  ctaForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    ctaForm.style.display = 'none';
+    ctaSuccess.style.display = 'flex';
+  });
+
+  // scroll reveal
+  if(!reducedMotion && 'IntersectionObserver' in window){
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if(en.isIntersecting){
+          en.target.classList.add('is-visible');
+          obs.unobserve(en.target);
+        }
+      });
+    }, {threshold:0.12});
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+  }
+</script>
+
+</body>
+</html>
